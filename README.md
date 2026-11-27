@@ -57,7 +57,13 @@ Push to `main`. If the `PORTFOLIO_DISPATCH_TOKEN` secret is set in that repo, th
 
 ### A new blog post
 
-In `security-blog`, copy `posts/malware-analysis/template.md`, then fill in the frontmatter (`title`, `date`, `category`, `summary`, `tags`, `slug`) and set `draft: false`. Images go next to the post. Push, and the post goes live the same way as a writeup.
+In `security-blog`, copy the template folder to a folder named after the post:
+
+```bash
+cp -r posts/malware-analysis/template posts/malware-analysis/my-sample
+```
+
+Then fill in `posts/malware-analysis/my-sample/notes.md` (`title`, `date`, `category`, `summary`, `tags`, `slug`) and set `draft: false`. Images go in that same folder and are referenced relatively (`![caption](shot.png)`); every image in the folder is published beside the post at `/blog/<category>/<slug>/`. The slug is the frontmatter `slug`, or the folder name when it is left out, so the folder layout never changes a URL that already has a slug. Push, and the post goes live the same way as a writeup.
 
 Known categories: `malware-analysis`, `reverse-engineering`, `cloud-security`, `incident-response`, `tooling`, `notes`. Any other folder name also works and is shown as written.
 

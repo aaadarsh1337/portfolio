@@ -78,26 +78,45 @@ const blog = repo("security-blog", "BLOG_DIR");
 
 console.log(`  images: ${publishImages(writeups, join(root, "public/writeups"))} writeup`);
 
-// Blog posts share a category folder, so each post's images are copied into
-// that post's own URL: posts/<cat>/x.png -> /blog/<cat>/<slug>/x.png.
+// Blog posts are one folder per post, so each post's images are copied into that
+// post's own URL: posts/<cat>/<post>/x.png -> /blog/<cat>/<slug>/x.png.
 // The slug rule must match src/lib/blog.ts.
+const postsRoot = join(blog, "posts");
+const ENTRY_FILES = ["notes.md", "NOTES.md", "index.md", "INDEX.md", "README.md", "readme.md", "writeup.md", "WRITEUP.md"];
 const blogOut = join(root, "public/blog");
 rmSync(blogOut, { recursive: true, force: true });
 let blogImages = 0;
-for (const md of walk(join(blog, "posts")).filter((p) => p.endsWith(".md"))) {
+const publish = (file, dest) => {
+  if (relative(blogOut, dest).startsWith("..")) return;   // never write outside public/blog
+  mkdirSync(dirname(dest), { recursive: true });
+  cpSync(file, dest);
+  blogImages++;
+};
+
+for (const md of walk(postsRoot).filter((p) => p.endsWith(".md"))) {
+  const rel = relative(postsRoot, md).split("/");
+  const inFolder = rel.length >= 3;
+  // Inside a post folder only the entry file is a post; the rest are assets.
+  if (inFolder && !ENTRY_FILES.includes(rel[rel.length - 1])) continue;
   const text = readFileSync(md, "utf8");
   const fm = text.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? "";
   const field = (k) => fm.match(new RegExp(`^${k}:\\s*["']?(.*?)["']?\\s*$`, "m"))?.[1];
   if (field("draft") === "true") continue;
-  const category = relative(join(blog, "posts"), dirname(md)).split("/")[0];
-  const slug = field("slug") || basename(md, ".md");
-  for (const [, ref] of text.matchAll(/!\[[^\]]*\]\(([^)\s]+)/g)) {
-    const file = join(dirname(md), decodeURIComponent(ref));
-    if (/^[a-z]+:/i.test(ref) || !IMAGE.test(ref) || !existsSync(file)) continue;
-    const dest = join(blogOut, category, slug, ref);
-    mkdirSync(dirname(dest), { recursive: true });
-    cpSync(file, dest);
-    blogImages++;
+  const category = rel[0];
+  const slug = field("slug") || (inFolder ? rel[rel.length - 2] : basename(md, ".md"));
+  const out = join(blogOut, category, slug);
+
+  if (inFolder) {
+    // the post folder is self-contained: publish every image in it, paths intact
+    const dir = dirname(md);
+    for (const file of walk(dir).filter((p) => IMAGE.test(p))) publish(file, join(out, relative(dir, file)));
+  } else {
+    // older flat posts keep their images in the category folder: publish what they reference
+    for (const [, ref] of text.matchAll(/!\[[^\]]*\]\(([^)\s]+)/g)) {
+      const file = join(dirname(md), decodeURIComponent(ref));
+      if (/^[a-z]+:/i.test(ref) || !IMAGE.test(ref) || !existsSync(file)) continue;
+      publish(file, join(out, ref));
+    }
   }
 }
 console.log(`  images: ${blogImages} blog`);
