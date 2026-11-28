@@ -1,7 +1,9 @@
 // @ts-check
 import { defineConfig } from "astro/config";
+import react from "@astrojs/react";
 
 export default defineConfig({
+  integrations: [react()],
   site: "https://aaadarsh1337.github.io",
   trailingSlash: "ignore",
   build: { format: "directory", inlineStylesheets: "never" },

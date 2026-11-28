@@ -1,0 +1,143 @@
+/* ═══════════════════════════════════════════════════════════════════
+   RED-SCARF KURO-NEKO PET
+   16-bit pixel palette harmonized with Night, Dawn, and Blood Moon.
+   ═══════════════════════════════════════════════════════════════════ */
+
+.rmp-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  overflow: hidden;
+}
+
+.rmp-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Default Night palette */
+.rmp-stage[data-palette="kuro-lunar"] {
+  --pet-out: #05070b;
+  --pet-fur: #171c24;
+  --pet-fur-hi: #2e3746;
+  --pet-moon: #ece8de;
+  --pet-lily: #cf7c71;
+  --pet-gold: #d2b177;
+}
+
+/* Dawn light theme harmonization */
+html[data-theme="dawn"] .rmp-stage[data-palette="kuro-lunar"] {
+  --pet-out: #0b0e13;
+  --pet-fur: #1b2029;
+  --pet-fur-hi: #3c4657;
+  --pet-moon: #fffdf6;
+  --pet-lily: #b84235;
+  --pet-gold: #b88428;
+}
+
+/* Blood moon theme harmonization */
+html.blood .rmp-stage,
+.rmp-stage[data-palette="blood-moon"] {
+  --pet-out: #070304;
+  --pet-fur: #1c1012;
+  --pet-fur-hi: #422529;
+  --pet-moon: #f5e8e4;
+  --pet-lily: #e2675a;
+  --pet-gold: #e09c5a;
+}
+
+.rmp-actor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  will-change: transform;
+  transition: opacity 0.16s steps(2);
+}
+
+/* Never block links, buttons, or active text selection underneath */
+.rmp-actor.is-yielding {
+  opacity: 0.42;
+}
+.rmp-actor.is-yielding .rmp-pet__btn {
+  pointer-events: none;
+}
+
+.rmp-pet__btn {
+  pointer-events: auto;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  padding: 2px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 2px;
+  outline-offset: 3px;
+  touch-action: manipulation;
+}
+.rmp-pet__btn:focus-visible {
+  outline: 2px solid var(--pet-gold);
+  background: color-mix(in srgb, var(--pet-gold) 10%, transparent);
+}
+
+.rmp-sprite {
+  position: relative;
+  display: inline-block;
+  line-height: 0;
+}
+.rmp-sprite__svg {
+  display: block;
+  image-rendering: pixelated;
+  transition: opacity 0.15s steps(3);
+}
+
+.rmp-sprite--react-click .rmp-sprite__svg {
+  animation: rmp-hop 0.34s steps(3) 2;
+}
+
+@keyframes rmp-hop {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -6px; }
+}
+
+/* Tiny retro glyph blip */
+.rmp-blip {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  translate: -50% 0;
+  padding: 2px 6px;
+  border: 1px solid var(--rule-2, #29303a);
+  border-radius: 2px;
+  background: var(--bg-2, #1a2029);
+  color: var(--fg, var(--pet-moon));
+  font: 500 11px/1.2 var(--mono, ui-monospace, monospace);
+  white-space: nowrap;
+  pointer-events: none;
+  animation: rmp-blip-pop 0.16s steps(2) both;
+}
+@keyframes rmp-blip-pop {
+  from { opacity: 0; translate: -50% 4px; }
+  to { opacity: 1; translate: -50% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rmp-sprite__svg,
+  .rmp-blip {
+    animation: none !important;
+  }
+}

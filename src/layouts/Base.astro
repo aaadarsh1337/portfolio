@@ -121,7 +121,10 @@ const csp = [
     <p class="foot__end">{new Date().getUTCFullYear()} · {site.profile.motto}</p>
   </footer>
   <Palette />
+  <div id="rmp-pet-root"></div>
   <script>
+    import { mountRetroPet } from "../components/pet/mountPet";
+    mountRetroPet("rmp-pet-root");
     // heading moons wax down the page: a thin crescent at the first, nearly full at the last
     // (always a sliver of shadow, so even the last one reads as a moon, not a dot)
     import { decorPath } from "../lib/moon";
