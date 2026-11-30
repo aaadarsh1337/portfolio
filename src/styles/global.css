@@ -126,12 +126,12 @@ a:hover .cue--corner { translate: 2px -2px; }
 .ext::after { content: "↗"; font-size: .85em; margin-left: .2em; color: var(--muted); }
 
 /* Section label: "- writeups" style, quiet. */
-.label {
+h2.label {
   display: flex; align-items: baseline; justify-content: flex-start; gap: var(--s4);
   font: 400 var(--t-h2)/1.15 var(--sans); color: var(--fg); letter-spacing: -.02em;
 }
-.label > a { order: 2; font-size: var(--t-body); letter-spacing: 0; color: var(--fg-2); }
-.label > a:hover { color: var(--bone); }
+h2.label > a { order: 2; font-size: var(--t-body); letter-spacing: 0; color: var(--fg-2); }
+h2.label > a:hover { color: var(--bone); }
 
 /* tags & difficulty: colour carries meaning, text always present */
 .tag { font: 400 var(--t-small)/1 var(--sans); color: var(--muted); white-space: nowrap; }
@@ -160,18 +160,18 @@ a:hover .cue--corner { translate: 2px -2px; }
      Instrument Sans is everything else. */
   --voice: var(--mono);
 }
-:is(.b-h, .label, .tb__h, .month__h, .prose h2) {
+:is(.b-h, h2.label, .tb__h, .month__h, .prose h2) {
   font-family: var(--display) !important;
   font-weight: 500 !important;
   letter-spacing: -.012em !important;
 }
-:is(.b-h, .tb__h, .month__h, .prose h2, .label) { display: flex; align-items: baseline; gap: .5em; }
-:is(.b-h, .tb__h, .month__h, .prose h2, .label)::before {
+:is(.b-h, .tb__h, .month__h, .prose h2, h2.label) { display: flex; align-items: baseline; gap: .5em; }
+:is(.b-h, .tb__h, .month__h, .prose h2, h2.label)::before {
   content: ""; flex: none; width: .64em; height: .64em; translate: 0 -.01em;
   background: var(--blue);
   -webkit-mask: var(--moon-mask) center / contain no-repeat; mask: var(--moon-mask) center / contain no-repeat;
 }
-.label > a { margin-left: auto; font-family: var(--sans); }
+h2.label > a { margin-left: auto; font-family: var(--sans); }
 .page-title { font: 500 clamp(3rem, 1.6rem + 5vw, 6rem)/1 var(--display); letter-spacing: -.02em; color: var(--bone); }
 .page-title sup { margin-left: .2em; font: 400 .26em/1 var(--sans); letter-spacing: 0; color: var(--blue); vertical-align: 2.4em; font-variant-numeric: tabular-nums; }
 
@@ -241,15 +241,80 @@ a:hover .cue--corner { translate: 2px -2px; }
   border-radius: var(--radius);
   background: var(--bg-1);
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
   scrollbar-color: var(--rule-2) transparent;
 }
-.diagram__view { display: flex; justify-content: center; min-width: 0; }
-.diagram__view svg { max-width: 100%; height: auto; }
+.diagram__view {
+  display: block;
+  min-width: 0;
+  font-family: var(--sans);
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+.diagram__view svg {
+  display: block;
+  margin-inline: auto;
+  max-width: 100%;
+  height: auto;
+}
+/* neutralize the site's global `.label` section-heading class inside Mermaid SVGs */
+.prose .diagram__view .label,
+.prose .diagram__view .edgeLabel,
+.prose .diagram__view .cluster-label {
+  display: initial;
+  gap: 0;
+  font-family: var(--sans) !important;
+  font-size: 13.5px;
+  font-weight: 400 !important;
+  line-height: 1.4;
+  letter-spacing: 0 !important;
+  color: var(--fg);
+}
+.prose .diagram__view .label::before,
+.prose .diagram__view .edgeLabel::before,
+.prose .diagram__view .cluster-label::before {
+  content: none;
+  display: none;
+}
+.diagram__view svg .node rect,
+.diagram__view svg .node polygon,
+.diagram__view svg .node circle,
+.diagram__view svg .node ellipse {
+  fill: var(--bg-2) !important;
+  stroke: var(--rule-2) !important;
+  stroke-width: 1.25px !important;
+}
+.diagram__view svg .flowchart-link,
+.diagram__view svg .edgePaths .path {
+  stroke: var(--blue) !important;
+  stroke-width: 1.6px !important;
+}
+.diagram__view svg .edge-pattern-dashed {
+  stroke-dasharray: 6 4 !important;
+}
+.diagram__view svg marker path,
+.diagram__view svg .arrowMarkerPath {
+  fill: var(--blue) !important;
+  stroke: var(--blue) !important;
+}
+.diagram__view svg .edgeLabel rect,
+.diagram__view svg .edgeLabel .background,
+.diagram__view svg .labelBkg {
+  fill: var(--bg-1) !important;
+  background-color: var(--bg-1) !important;
+  opacity: 0.92 !important;
+}
+.diagram__view svg .edgeLabel text,
+.diagram__view svg .edgeLabel tspan {
+  fill: var(--fg-2) !important;
+  font-size: 12px !important;
+}
 .diagram__view foreignObject { overflow: visible; }
 .diagram__view p { text-wrap: initial; }
 @media (max-width: 640px) {
   .diagram { padding: var(--s3); }
+  .diagram__view svg { min-width: 620px; max-width: none; }
 }
 .diagram__src { margin: 0; overflow-x: auto; font: 400 .85rem/1.6 var(--mono); color: var(--fg-2); }
 .diagram[data-ready] .diagram__src { display: none; }
