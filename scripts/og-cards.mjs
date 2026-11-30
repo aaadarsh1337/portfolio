@@ -33,7 +33,10 @@ const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 function html(card) {
   const t = TIER[card.tier] ?? { phase: 0.5, c: "#ece8de" };
   const meta = [card.difficulty, ...card.topics].filter(Boolean).map(esc).join(" · ");
-  const size = card.title.length > 34 ? 70 : card.title.length > 20 ? 84 : 100;
+  const maxWord = Math.max(...String(card.title).split(/\s+/).map((w) => w.length), 0);
+  const byLen = card.title.length > 34 ? 70 : card.title.length > 20 ? 84 : 100;
+  const byWord = maxWord > 11 ? Math.floor(750 / (maxWord * 0.62)) : 100;
+  const size = Math.max(40, Math.min(byLen, byWord));
   return `<!doctype html><html><head><meta charset="utf-8"><style>
 @font-face{font-family:JB;src:url(${font("@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2")});font-weight:100 800}
 @font-face{font-family:IS;src:url(${font("@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2")});font-weight:400 700}
@@ -56,6 +59,18 @@ body{position:relative;font-family:IS;color:#e1e5ea;background:radial-gradient(c
 <div class="meta">${meta.replace(esc(card.difficulty ?? "\u0000"), `<i>${esc(card.difficulty ?? "")}</i>`)}</div>
 <div class="foot"><b>Adarsh Pillai</b><span>aaadarsh1337.github.io</span></div>
 <svg class="moon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11.4" fill="none" stroke="${t.c}" stroke-opacity=".18" stroke-width=".4"/><circle cx="12" cy="12" r="10" fill="#1a1d22" stroke="${t.c}" stroke-opacity=".3" stroke-width=".3"/><path d="${lit(t.phase)}" fill="${t.c}"/></svg>
+<script>
+const fit = () => {
+  const el = document.querySelector(".title");
+  let fs = parseFloat(getComputedStyle(el).fontSize);
+  while (el.scrollWidth > el.clientWidth && fs > 36) {
+    fs -= 2;
+    el.style.fontSize = fs + "px";
+  }
+};
+fit();
+document.fonts?.ready?.then(fit);
+</script>
 </body></html>`;
 }
 
