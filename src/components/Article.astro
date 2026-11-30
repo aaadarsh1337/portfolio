@@ -31,6 +31,7 @@ const dirs = [...new Set(attachments.map((a) => a.dir))];
 const ext = (s: Spec) => !!s.href && /^https?:/.test(s.href);
 const facts = specs.filter((s) => !ext(s)), outs = specs.filter(ext);
 const cap = (k: string) => k[0].toUpperCase() + k.slice(1);
+const longestWord = Math.max(...title.split(/\s+/).map((w) => w.length), 0);
 ---
 <article class="article">
   <header class="head rise">
@@ -39,7 +40,7 @@ const cap = (k: string) => k[0].toUpperCase() + k.slice(1);
       {crumbs.map((c) => <><span class="crumbs__sep">/</span>{c.href ? <a href={c.href}>{c.label.toLowerCase()}</a> : <span aria-current="page">{c.label.toLowerCase()}</span>}</>)}
     </nav>
     {kicker && <p class="head__kicker meta">{kicker}</p>}
-    <h1 class:list={["head__title page-title", { "head__title--compact": bar }]} data-pagefind-meta="title">{title}</h1>
+    <h1 class:list={["head__title page-title", { "head__title--compact": bar }]} style={longestWord > 9 ? `--title-chars: ${longestWord}` : undefined} data-pagefind-meta="title">{title}</h1>
     {standfirst && <p class="head__stand">{standfirst}</p>}
     <div class="specs">
       <dl class="specs__facts">
@@ -136,7 +137,7 @@ const cap = (k: string) => k[0].toUpperCase() + k.slice(1);
   .readmoon__pct { display: none; padding-right: .5rem; font: 500 var(--t-small)/1 var(--sans); font-variant-numeric: tabular-nums; }
   .readmoon:hover .readmoon__pct, .readmoon:focus-visible .readmoon__pct { display: inline; }
   .readmoon :global(.moon__lit) { transition: none; }
-  .head { max-width: none; }
+  .head { max-width: none; container-type: inline-size; }
   .crumbs { display: flex; flex-wrap: wrap; gap: 0 .45em; color: var(--muted); }
   .crumbs a { color: var(--fg-2); transition: color .2s; }
   .crumbs a:hover { color: var(--bone); }
@@ -144,6 +145,10 @@ const cap = (k: string) => k[0].toUpperCase() + k.slice(1);
   .crumbs [aria-current] { color: var(--muted); }
   .head__kicker { margin-top: var(--s5); }
   .head__title { margin-top: var(--s5); overflow-wrap: anywhere; }
+  .head__title[style*="--title-chars"] {
+    font-size: min(clamp(3rem, 1.6rem + 5vw, 6rem), calc(100cqi / (var(--title-chars) * 0.61)));
+    overflow-wrap: normal;
+  }
   .head__stand { margin-top: var(--s5); max-width: 38rem; font-size: var(--t-lede); line-height: 1.45; color: var(--fg); }
   .specs { margin: var(--s6) 0 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s5); padding: var(--s5) 0; border-block: 1px solid var(--rule); }
   /* every fact has a divider on its left; the one starting each row sits past the clip edge, so a
@@ -168,7 +173,7 @@ const cap = (k: string) => k[0].toUpperCase() + k.slice(1);
   .layout { margin-top: var(--s7); min-width: 0; }
   .body { max-width: none; font-size: 1.15625rem; min-width: 0; }
   .body > :global(:first-child) { margin-top: 0; }
-  .body :global(.listing), .body :global(.figure), .body :global(.table) { max-width: 100%; }
+  .body :global(.listing), .body :global(.figure), .body :global(.table), .body :global(.diagram) { max-width: 100%; }
 
   .files { margin-top: var(--s8); padding-top: var(--s6); border-top: 1px solid var(--rule); }
   .files__head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: var(--s3); }
@@ -216,7 +221,69 @@ const cap = (k: string) => k[0].toUpperCase() + k.slice(1);
   // listings and figures arrive as they scroll in
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
-    document.querySelectorAll(".body > .listing, .body > .figure, .body > h2, .files, .pager__a").forEach((el) => { el.classList.add("will-rise"); io.observe(el); });
+    document.querySelectorAll(".body > .listing, .body > .figure, .body > .diagram, .body > h2, .files, .pager__a").forEach((el) => { el.classList.add("will-rise"); io.observe(el); });
+  }
+
+  // mermaid diagrams: lazy-load only on pages that have them, matching active theme
+  const diagrams = [...document.querySelectorAll<HTMLElement>("[data-mermaid]")];
+  if (diagrams.length) {
+    import("mermaid").then(async ({ default: mermaid }) => {
+      await document.fonts.ready;
+      let renderSeq = 0;
+      let lastThemeKey = "";
+      const themeKey = () => `${document.documentElement.dataset.theme ?? "night"}|${document.documentElement.classList.contains("blood")}`;
+      const renderAll = async () => {
+        const key = themeKey();
+        if (key === lastThemeKey) return;
+        lastThemeKey = key;
+        const cs = getComputedStyle(document.documentElement);
+        const v = (name: string) => cs.getPropertyValue(name).trim();
+        const isDark = document.documentElement.dataset.theme !== "dawn";
+        mermaid.initialize({
+          startOnLoad: false,
+          securityLevel: "strict",
+          theme: "base",
+          flowchart: { useMaxWidth: true, htmlLabels: false, curve: "basis", nodeSpacing: 40, rankSpacing: 52, padding: 16 },
+          themeVariables: {
+            darkMode: isDark,
+            background: v("--bg-1"),
+            fontFamily: v("--sans"),
+            fontSize: "14px",
+            primaryColor: v("--bg-2"),
+            primaryTextColor: v("--fg"),
+            primaryBorderColor: v("--rule-2"),
+            lineColor: v("--blue"),
+            secondaryColor: v("--bg-3"),
+            secondaryTextColor: v("--fg"),
+            secondaryBorderColor: v("--rule-2"),
+            tertiaryColor: v("--bg"),
+            edgeLabelBackground: v("--bg-1"),
+            clusterBkg: v("--bg"),
+            clusterBorder: v("--rule"),
+            nodeBorder: v("--rule-2"),
+            mainBkg: v("--bg-2"),
+            textColor: v("--fg"),
+          },
+        });
+        for (const el of diagrams) {
+          const src = el.querySelector(".diagram__src code")?.textContent?.trim() ?? "";
+          const view = el.querySelector<HTMLElement>(".diagram__view");
+          if (!src || !view) continue;
+          try {
+            const { svg } = await mermaid.render(`mmd-${++renderSeq}`, src);
+            view.innerHTML = svg;
+            el.dataset.ready = "";
+          } catch (err) {
+            console.error("mermaid render failed", err);
+          }
+        }
+      };
+      renderAll();
+      new MutationObserver(() => renderAll()).observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["data-theme", "class"],
+      });
+    });
   }
 
   // reading progress moon

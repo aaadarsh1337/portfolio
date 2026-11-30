@@ -211,11 +211,48 @@ a:hover .cue--corner { translate: 2px -2px; }
 }
 .prose blockquote.flag { border-left-color: var(--sage); font-style: normal; background: color-mix(in srgb, var(--sage) 7%, transparent); padding: .8em 1.1em; }
 
-.prose .table { overflow-x: auto; border: 1px solid var(--rule); border-radius: var(--radius); }
+.prose .table { overflow-x: auto; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--bg-1); scrollbar-width: thin; scrollbar-color: var(--rule-2) transparent; }
 .prose table { width: 100%; border-collapse: collapse; font-size: var(--t-small); line-height: 1.6; }
-.prose th, .prose td { text-align: left; padding: .55em .9em; border-bottom: 1px solid var(--rule); vertical-align: top; }
-.prose th { font: 500 var(--t-meta)/1.4 var(--sans); color: var(--muted); background: var(--bg-1); }
+.prose th, .prose td { text-align: left; padding: .6em .95em; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.prose th { font: 500 var(--t-meta)/1.4 var(--sans); color: var(--muted); background: var(--bg-2); white-space: nowrap; }
 .prose tr:last-child td { border-bottom: 0; }
+.prose tbody tr:hover td { background: color-mix(in srgb, var(--bg-2) 55%, transparent); }
+@media (min-width: 641px) {
+  .prose th:first-child, .prose td:first-child { min-width: 8.5rem; }
+}
+@media (max-width: 640px) {
+  .prose th, .prose td { padding: .5em .65em; }
+}
+.prose table :not(pre) > code {
+  font-size: .84em;
+  line-height: 1.5;
+  padding: .08em .34em;
+  border: 0;
+  background: var(--bg-2);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* mermaid diagrams */
+.diagram {
+  margin-block: 2em;
+  padding: var(--s5);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--bg-1);
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule-2) transparent;
+}
+.diagram__view { display: flex; justify-content: center; min-width: 0; }
+.diagram__view svg { max-width: 100%; height: auto; }
+.diagram__view foreignObject { overflow: visible; }
+.diagram__view p { text-wrap: initial; }
+@media (max-width: 640px) {
+  .diagram { padding: var(--s3); }
+}
+.diagram__src { margin: 0; overflow-x: auto; font: 400 .85rem/1.6 var(--mono); color: var(--fg-2); }
+.diagram[data-ready] .diagram__src { display: none; }
 
 /* figures */
 .figure { margin-block: 2em; }

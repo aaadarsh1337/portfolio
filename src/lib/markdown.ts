@@ -121,13 +121,20 @@ function enhance(hl: Highlighter, out: Omit<Rendered, "html" | "words" | "excerp
         return SKIP;
       }
 
-      // Fenced code → highlighted, numbered listing with a small header.
+      // Fenced code → diagram placeholder (mermaid) or highlighted, numbered listing.
       if (el.tagName === "pre") {
         const code = el.children.find((c): c is Element => c.type === "element" && c.tagName === "code");
         if (!code) return;
         const raw = toString(code).replace(/\n$/, "");
         const declared = ((code.properties.className as string[] | undefined) ?? [])
           .find((c) => c.startsWith("language-"))?.slice(9).toLowerCase() ?? "";
+        if (declared === "mermaid") {
+          parent.children[index] = h("figure.diagram", { "data-mermaid": "" }, [
+            h("div.diagram__view", { role: "img", ariaLabel: "Diagram" }),
+            h("pre.diagram__src", [h("code", raw)]),
+          ]);
+          return SKIP;
+        }
         const lang = LANG_ALIAS[declared] ?? declared;
         const known = hl.getLoadedLanguages().includes(lang);
         const hast = hl.codeToHast(raw, { lang: known ? lang : "text", theme: "lunar" });
